@@ -1,58 +1,225 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# TaskManagement
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sistema de gerenciamento de tarefas
 
-## About Laravel
+## Instalação
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+### 1. Clonar o repositório
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+``` bash
+git clone URL_DO_REPOSITORIO
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Acesse a pasta do projeto:
 
-## Contributing
+``` bash
+cd TaskManagement
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 2. Configurar as variáveis de ambiente
 
-## Code of Conduct
+Copie o arquivo `.env.example` para `.env`.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+**Linux:**
 
-## Security Vulnerabilities
+``` bash
+cp .env.example .env
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+**Windows PowerShell:**
 
-## License
+``` powershell
+Copy-Item .env.example .env
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+As principais configurações do banco de dados são:
+
+``` env
+DB_CONNECTION=pgsql
+DB_HOST=postgres
+DB_PORT=5432
+DB_DATABASE=taskmanagement
+DB_USERNAME=taskmanagement
+DB_PASSWORD=secret
+```
+
+O endereço **postgres** corresponde ao nome do serviço definido no Docker
+Compose. Não altere para **localhost** na configuração utilizada pelo
+Laravel dentro do container.
+
+### 3. Construir e iniciar os containers
+
+``` bash
+docker compose up -d --build
+```
+
+Esse comando constrói a imagem da aplicação e inicia os serviços.
+
+### 4. Instalar as dependências
+
+``` bash
+docker compose exec app composer install
+```
+
+### 5. Gerar a chave da aplicação
+
+``` bash
+docker compose exec app php artisan key:generate
+```
+
+### 6. Executar as migrations
+
+``` bash
+docker compose exec app php artisan migrate
+```
+
+### 7. Acessar a aplicação
+
+Após concluir a instalação, acesse:
+
+http://localhost:8000
+
+## Docker
+
+O ambiente utiliza três serviços principais:
+
+| Serviço  | Descrição                     | Porta          |
+| -------- | ----------------------------- | -------------- |
+| app      | Aplicação Laravel com PHP-FPM | 9000 (interna) |
+| nginx    | Servidor web                  | 8000           |
+| postgres | Banco de dados PostgreSQL     | 5432           |
+
+### Iniciar os containers
+
+``` bash
+docker compose up -d
+```
+
+### Parar os containers
+
+``` bash
+docker compose stop
+```
+
+### Reiniciar os containers
+
+``` bash
+docker compose restart
+```
+
+### Encerrar os containers
+
+``` bash
+docker compose down
+```
+
+Esse comando não remove o volume persistente do PostgreSQL.
+
+**Atenção:** evite utilizar `docker compose down -v`, pois esse comando
+remove os volumes e pode apagar os dados do banco.
+
+### Verificar o status dos containers
+
+``` bash
+docker compose ps
+```
+
+### Visualizar os logs
+
+Todos os serviços:
+
+``` bash
+docker compose logs -f
+```
+
+Somente a aplicação:
+
+``` bash
+docker compose logs -f app
+```
+
+Somente o Nginx:
+
+``` bash
+docker compose logs -f nginx
+```
+
+Somente o PostgreSQL:
+
+``` bash
+docker compose logs -f postgres
+```
+
+## Comandos Laravel
+
+Os comandos Artisan devem ser executados dentro do container **app**.
+
+### Executar migrations
+
+``` bash
+docker compose exec app php artisan migrate
+```
+
+### Consultar o status das migrations
+
+``` bash
+docker compose exec app php artisan migrate:status
+```
+
+### Reverter a última migration
+
+``` bash
+docker compose exec app php artisan migrate:rollback
+```
+
+### Limpar os caches
+
+``` bash
+docker compose exec app php artisan optimize:clear
+```
+
+### Criar um controller
+
+``` bash
+docker compose exec app php artisan make:controller NomeController
+```
+
+### Criar um model
+
+``` bash
+docker compose exec app php artisan make:model NomeModel
+```
+
+### Criar uma migration
+
+``` bash
+docker compose exec app php artisan make:migration nome_da_migration
+```
+
+## Composer
+
+Para executar comandos do Composer, utilize o container **app**.
+
+### Instalar dependências
+
+``` bash
+docker compose exec app composer install
+```
+
+### Atualizar dependências
+
+``` bash
+docker compose exec app composer update
+```
+
+### Validar o composer.json
+
+``` bash
+docker compose exec app composer validate
+```
+
+### Verificar vulnerabilidades
+
+``` bash
+docker compose exec app composer audit
+```
