@@ -21,6 +21,10 @@ class Task extends Model
         'category_id',
     ];
 
+    protected $casts = [
+        'due_date' => 'date',
+    ];
+
     // N:1 relationships with projects and categories
     public function project()
     {
