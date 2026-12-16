@@ -17,11 +17,12 @@ return new class extends Migration
             $table->text('description')->nullable();
             $table->string('status');
             $table->string('priority');
+            
             $table->date('due_date')->nullable();
 
             // tasks belong to projects and categories, so we need foreign keys to the projects and categories tables
             $table->foreignId('project_id')->constrained('projects');
-            $table->foreignId('category_id')->constrained('categories');
+            $table->foreignId('category_id')->nullable()->constrained('categories');
 
             $table->timestamps();
             $table->softDeletes();

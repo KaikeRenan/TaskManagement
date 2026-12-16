@@ -16,4 +16,8 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
     }
 
     // We can add any additional methods specific to the UserRepository here if needed in the future.
+    public function findByEmail(string $email): ?User
+    {
+        return $this->user->where('email', $email)->first();
+    }
 }

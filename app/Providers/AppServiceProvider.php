@@ -11,6 +11,8 @@ use Modules\Task\Interfaces\TaskRepositoryInterface;
 use Modules\Task\Repositories\TaskRepository;
 use Modules\User\Interfaces\UserRepositoryInterface;
 use Modules\User\Repositories\UserRepository;
+use Modules\User\Interfaces\AuthServiceInterface;
+use Modules\User\Services\AuthService;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -20,6 +22,8 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(UserRepositoryInterface::class, UserRepository::class);
+        $this->app->bind(AuthServiceInterface::class, AuthService::class);
+
         $this->app->bind(ProjectRepositoryInterface::class, ProjectRepository::class);
         $this->app->bind(TaskRepositoryInterface::class, TaskRepository::class);
         $this->app->bind(CategoryRepositoryInterface::class, CategoryRepository::class);
